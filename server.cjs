@@ -7,7 +7,7 @@ http.createServer((req, res) => {
   let requested;
   try { requested = decodeURIComponent(new URL(req.url, 'http://localhost').pathname); }
   catch { res.writeHead(400); return res.end('Bad request'); }
-  const allowed = new Set(['/','/index.html','/style.css','/app.js','/favicon.svg']);
+  const allowed = new Set(['/','/index.html','/style.css','/app.js','/i18n.js','/favicon.svg']);
   if (!allowed.has(requested)) { res.writeHead(404); return res.end('Not found'); }
   const file = path.join(root, requested === '/' ? 'index.html' : requested.slice(1));
   fs.readFile(file, (error, data) => {

@@ -4,8 +4,8 @@ const themeToggle = $('#theme-toggle');
 function syncTheme() {
   const dark = document.documentElement.dataset.theme === 'dark';
   $('#theme-symbol').textContent = dark ? '☀' : '☾';
-  $('#theme-label').textContent = dark ? 'Tema claro' : 'Tema escuro';
-  themeToggle.setAttribute('aria-label', dark ? 'Ativar tema claro' : 'Ativar tema escuro');
+  $('#theme-label').textContent = i18n.t(dark ? 'Tema claro' : 'Tema escuro');
+  themeToggle.setAttribute('aria-label', i18n.t(dark ? 'Ativar tema claro' : 'Ativar tema escuro'));
   document.querySelector('meta[name="theme-color"]').content = dark ? '#151715' : '#f6f5ee';
 }
 syncTheme();
@@ -43,11 +43,18 @@ sections.forEach(section => observer.observe(section));
 $('#copy-email').addEventListener('click', async () => {
   try {
     await navigator.clipboard.writeText('thiago.xavieraguilar1@gmail.com');
-    $('#copy-status').textContent = 'E-mail copiado!';
-  } catch (_) { $('#copy-status').textContent = 'Copie o endereço: thiago.xavieraguilar1@gmail.com'; }
+    $('#copy-status').textContent = i18n.t('E-mail copiado!');
+  } catch (_) { $('#copy-status').textContent = i18n.t('Copie o endereço:') + ' thiago.xavieraguilar1@gmail.com'; }
 });
 let extractedProfile;
 let crawlTimer;
+document.addEventListener('languagechange', () => {
+  syncTheme();
+  clearInterval(crawlTimer);
+  $('#crawl-output').hidden = true;
+  $('#crawl-button').disabled = false;
+  $('#copy-status').textContent = '';
+});
 $('#crawl-button').addEventListener('click', () => {
   clearInterval(crawlTimer);
   $('#crawl-output').hidden = false;
@@ -63,9 +70,10 @@ $('#crawl-button').addEventListener('click', () => {
     })),
     tecnologias: [...new Set([...document.querySelectorAll('.stack-grid .tags span')].map(tag => tag.textContent.trim()))],
     contato: { email: $('.email').getAttribute('href').replace('mailto:', ''), github: document.querySelector('.side-footer a').href },
-    origem: 'Conteúdo desta página. Demonstração local; nenhuma requisição a sites externos.'
+    idioma: document.documentElement.lang,
+    origem: i18n.t('Conteúdo desta página. Demonstração local; nenhuma requisição a sites externos.')
   };
-  const messages = ['→ Lendo o conteúdo desta página…', '✓ Perfil e experiências encontrados.', '✓ Tecnologias normalizadas e organizadas.', '✓ Extração concluída. Dados prontos para exportar.'];
+  const messages = ['→ Lendo o conteúdo desta página…', '✓ Perfil e experiências encontrados.', '✓ Tecnologias normalizadas e organizadas.', '✓ Extração concluída. Dados prontos para exportar.'].map(message => i18n.t(message));
   let step = 0;
   $('#crawl-log').textContent = messages[0];
   $('#crawl-button').disabled = true;
