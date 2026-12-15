@@ -48,6 +48,31 @@ $('#copy-email').addEventListener('click', async () => {
 });
 let extractedProfile;
 let crawlTimer;
+
+const englishProfileFields = {
+  nome: 'name',
+  especialidades: 'specialties',
+  resumo: 'summary',
+  experiencia: 'experience',
+  empresa: 'company',
+  periodo: 'period',
+  cargo: 'role',
+  tecnologias: 'technologies',
+  contato: 'contact',
+  idioma: 'language',
+  origem: 'source'
+};
+
+function localizeProfileFields(value, language) {
+  if (Array.isArray(value)) return value.map(item => localizeProfileFields(item, language));
+  if (value !== null && typeof value === 'object') {
+    return Object.fromEntries(Object.entries(value).map(([key, item]) => [
+      language === 'en' ? (englishProfileFields[key] || key) : key,
+      localizeProfileFields(item, language)
+    ]));
+  }
+  return value;
+}
 document.addEventListener('languagechange', () => {
   syncTheme();
   clearInterval(crawlTimer);
@@ -59,12 +84,12 @@ $('#crawl-button').addEventListener('click', () => {
   clearInterval(crawlTimer);
   $('#crawl-output').hidden = false;
   $('#download-json').hidden = true;
-  extractedProfile = {
+  extractedProfile = localizeProfileFields({
     nome: document.querySelector('.identity > span:last-child').childNodes[0].textContent.trim(),
     especialidades: document.querySelector('.hero .eyebrow').textContent.trim().split(' · ').map(text => text.replace('✳', '').trim()),
     resumo: $('.intro').textContent.trim(),
     experiencia: [...document.querySelectorAll('.job')].map(job => ({
-      empresa: job.querySelector('h3').innerText.trim(),
+      empresa: job.querySelector('h3').innerText.replace(/\s+/g, ' ').trim(),
       periodo: job.querySelector('.job-meta .mono').textContent.trim(),
       cargo: job.querySelector('.job-meta p').textContent.trim()
     })),
@@ -72,7 +97,7 @@ $('#crawl-button').addEventListener('click', () => {
     contato: { email: $('.email').getAttribute('href').replace('mailto:', ''), github: document.querySelector('.side-footer a').href },
     idioma: document.documentElement.lang,
     origem: i18n.t('Conteúdo desta página. Demonstração local; nenhuma requisição a sites externos.')
-  };
+  }, document.documentElement.lang);
   const messages = ['→ Lendo o conteúdo desta página…', '✓ Perfil e experiências encontrados.', '✓ Tecnologias normalizadas e organizadas.', '✓ Extração concluída. Dados prontos para exportar.'].map(message => i18n.t(message));
   let step = 0;
   $('#crawl-log').textContent = messages[0];
@@ -96,7 +121,9 @@ $('#close-output').addEventListener('click', () => {
 $('#download-json').addEventListener('click', () => {
   const url = URL.createObjectURL(new Blob([JSON.stringify(extractedProfile, null, 2)], { type: 'application/json' }));
   const link = document.createElement('a');
-  link.href = url; link.download = 'thiago-xavier-perfil.json'; link.click();
+  link.href = url;
+  link.download = extractedProfile.language === 'en' ? 'thiago-xavier-profile.json' : 'thiago-xavier-perfil.json';
+  link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 });
 
