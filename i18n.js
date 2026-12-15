@@ -133,6 +133,6 @@ const i18n = (() => {
   document.querySelectorAll('[data-language]').forEach(button => button.addEventListener('click', () => setLanguage(button.dataset.language)));
   let saved;
   try { saved = localStorage.getItem('tx-language'); } catch (_) {}
-  setLanguage(saved || 'pt-BR', false);
+  setLanguage(saved || 'en', false);
   return { t: text => language === 'en' ? (en[text] || text) : text };
 })();
